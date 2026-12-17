@@ -1,0 +1,38 @@
+name: sync-upstream
+
+on:
+  schedule:
+    - cron: "15 2 * * *"      # 每天 02:15 UTC = 10:15 北京时间
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 从上游拉取并转换
+        run: python3 convert.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name  "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          if git diff --quiet -- index.config.js index.config.js.md5; then
+            echo "上游无变化，跳过"
+            exit 0
+          fi
+          git add index.config.js index.config.js.md5
+          git commit -m "chore: sync upstream $(date -u +%F)"
+          git push
