@@ -73,7 +73,9 @@ def main():
     ts = __import__("time").strftime("%Y-%m-%d %H:%M:%S")
     out = HEADER.format(url=origin, ts=ts, n_sites=len(sites), spider=spider[:60])
     out += "\nconst config = " + jslit(body) + ";\n\n"
-    out += "module.exports = config;\nmodule.exports.default = config;\n"
+    # default 用不可枚举属性，兼容 ESM 消费方，同时避免 JSON.stringify 出现循环引用
+    out += ("module.exports = config;\n"
+            "Object.defineProperty(module.exports, 'default', { value: config, enumerable: false });\n")
 
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(out)
