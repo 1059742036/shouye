@@ -7,7 +7,7 @@
 在 TVBox / 影视仓 / 类似客户端的「配置地址」里填：
 
 ```
-https://raw.githubusercontent.com/1059742036/shouye/tvbox/tvbox/index.config.js
+https://raw.githubusercontent.com/1059742036/shouye/tvbox/index.config.js
 ```
 
 （如果访问 raw 慢，前面加代理前缀，比如 `https://gh-proxy.org/`）
