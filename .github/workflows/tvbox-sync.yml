@@ -1,0 +1,37 @@
+name: tvbox-sync
+
+on:
+  schedule:
+    - cron: "15 2 * * *"      # 每天 02:15 UTC = 10:15 北京时间
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出配置分支
+        uses: actions/checkout@v4
+        with:
+          ref: tvbox
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 拉上游并转换
+        run: python3 convert.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name  "tvbox-sync-bot"
+          git config user.email "tvbox-sync-bot@users.noreply.github.com"
+          if git diff --quiet -- index.config.js index.config.js.md5; then
+            echo "上游无变化，跳过"; exit 0
+          fi
+          git add index.config.js index.config.js.md5
+          git commit -m "chore: sync upstream $(date -u +%F)"
+          git push origin HEAD:tvbox
