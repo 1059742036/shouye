@@ -1,7 +1,7 @@
 // index.config.js — TVBox JS 配置
 // 由 convert.py 自动生成，不要手改。
 // 上游: https://raw.githubusercontent.com/wliqi495-create/jaychou123/refs/heads/main/yingshi/test1.json
-// 生成时间: 2027-01-01 09:41:09
+// 生成时间: 2027-01-02 09:02:45
 // 站点数: 678  jar: https://gh-proxy.org/https://raw.githubusercontent.com/wliqi
 
 const config = {
